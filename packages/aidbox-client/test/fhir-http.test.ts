@@ -5,7 +5,7 @@ import type {
 	OperationOutcome,
 	Patient,
 } from "src/fhir-types/hl7-fhir-r4-core";
-import type { User } from "src/types";
+import type { ConditionalDeleteOptions, User } from "src/types";
 import { beforeAll, describe, expect, it } from "vitest";
 
 const baseUrl = "http://localhost:8080";
@@ -160,10 +160,11 @@ describe("Type Level Interaction", () => {
 
 	describe("conditionalDelete", () => {
 		it("should delete a Patient", async () => {
-			const result = await client.conditionalDelete({
+			const opts: ConditionalDeleteOptions = {
 				type: "Patient",
 				searchParameters: [["given", "John"]],
-			});
+			};
+			const result = await client.conditionalDelete(opts);
 			expect(result.isOk()).toBeTruthy();
 			if (result.isOk())
 				expect(result.value.resource).toMatchObject({
@@ -175,6 +176,10 @@ describe("Type Level Interaction", () => {
 					],
 					resourceType: "Patient",
 				});
+
+			const repeated = await client.conditionalDelete(opts);
+			expect(repeated.isOk()).toBeTruthy();
+			if (repeated.isOk()) expect(repeated.value.resource).toBeUndefined();
 		});
 	});
 

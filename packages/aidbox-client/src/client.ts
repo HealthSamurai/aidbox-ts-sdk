@@ -587,11 +587,18 @@ export class AidboxClient<
 	): Promise<
 		Result<ResourceResponse<T | undefined>, ResourceResponse<TOperationOutcome>>
 	> {
-		const response = await this.#internalRawRequest({
+		return this.#delete<T>({
 			url: makeUrl([basePath, opts.type, opts.id]),
 			method: "DELETE",
 		});
+	}
 
+	async #delete<T>(
+		params: RequestParams,
+	): Promise<
+		Result<ResourceResponse<T | undefined>, ResourceResponse<TOperationOutcome>>
+	> {
+		const response = await this.#internalRawRequest(params);
 		if (isInternalErrorResponse(response)) throw response.error;
 
 		if (response.response.status === 204)
@@ -675,17 +682,17 @@ export class AidboxClient<
 	 */
 	public async conditionalDelete<T>(
 		opts: ConditionalDeleteOptions,
-	): Promise<Result<ResourceResponse<T>, ResourceResponse<TOperationOutcome>>> {
+	): Promise<
+		Result<ResourceResponse<T | undefined>, ResourceResponse<TOperationOutcome>>
+	> {
 		const url = [basePath];
 		if (opts.type) url.push(opts.type);
 
-		const requestParams: RequestParams = {
+		return this.#delete<T>({
 			url: makeUrl(url),
 			method: "DELETE",
 			params: opts.searchParameters,
-		};
-
-		return await this.request<T>(requestParams);
+		});
 	}
 
 	/**
